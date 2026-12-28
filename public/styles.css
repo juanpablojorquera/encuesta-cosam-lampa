@@ -367,6 +367,22 @@ body.high-contrast .btn-font { background-color: #000000 !important; color: #FFE
 
 .error-msg { color: #B91C1C; background: #FEF2F2; border: 1px solid #FCA5A5; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-weight: 700; }
 
+@media (max-width: 640px) {
+  .app-container.admin-wide { padding: 12px 10px 30px; }
+  .card { padding: 16px 14px; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .kpi-value { font-size: 1.25rem; }
+  .dims-grid { grid-template-columns: 1fr; gap: 12px; }
+  .dim-card { padding: 14px 12px; }
+  .bar-row { flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+  .bar-label { width: 100%; font-size: 0.85rem; }
+  .bar-track { width: calc(100% - 110px); height: 20px; }
+  .bar-val { width: 102px; font-size: 0.82rem; text-align: right; }
+  .filters-grid { grid-template-columns: 1fr; }
+  .admin-tabs .btn-tab { flex: 1 1 auto; text-align: center; font-size: 0.85rem; padding: 10px; }
+  .vchart { height: 210px; }
+}
+
 @page {
   size: 21.6cm 33cm;
   margin: 1.2cm 1.4cm;
