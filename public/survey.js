@@ -328,7 +328,8 @@ export async function mountSurvey(appEl, slug = "cosam") {
         </button>
         <button type="button" id="btn-speak" class="btn-speak"><span aria-hidden="true">🔊</span> Escuchar bienvenida</button>
         <button type="button" id="btn-start" class="btn-primary">Comenzar encuesta</button>
-        <div style="text-align:center; margin-top:22px;">
+        <div style="text-align:center; margin-top:22px; display:flex; justify-content:center; gap:18px; flex-wrap:wrap;">
+          <button type="button" id="btn-kiosk" style="background:none; border:none; font-size:0.75rem; color:#94A3B8; cursor:pointer; opacity:0.7;">⛶ Modo Kiosco</button>
           <a href="/admin" style="font-size:0.75rem; color:#94A3B8; text-decoration:none; opacity:0.65;">🔒 Acceso equipo</a>
         </div>
       </section>
@@ -338,6 +339,13 @@ export async function mountSurvey(appEl, slug = "cosam") {
       if (autoVoice) speakText("Asistente de voz activado. Leeré todas las preguntas automáticamente.");
       else stopSpeech();
       renderWelcome();
+    });
+    document.getElementById("btn-kiosk").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
     });
     document.getElementById("btn-speak").addEventListener("click", () => speakText(msg));
     document.getElementById("btn-start").addEventListener("click", () => {

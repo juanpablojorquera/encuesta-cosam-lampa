@@ -164,6 +164,11 @@ export async function mountAdmin(appEl) {
           <input id="f-hto" type="number" min="0" max="23" class="form-control" value="${filters.hour_to}" placeholder="23" />
         </div>
       </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button type="button" id="btn-q-today" class="btn-sm">Hoy</button>
+        <button type="button" id="btn-q-7d" class="btn-sm">Últimos 7 días</button>
+        <button type="button" id="btn-q-month" class="btn-sm">Este mes</button>
+      </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px;">
         <button type="button" id="btn-apply-filters" class="btn-sm primary">Aplicar filtros</button>
         <button type="button" id="btn-clear-filters" class="btn-sm">Limpiar</button>
@@ -172,6 +177,25 @@ export async function mountAdmin(appEl) {
       </div>
     `;
     container.appendChild(div);
+
+    const setQuickDates = (from, to) => {
+      filters.date_from = from;
+      filters.date_to = to;
+      page = 1;
+      onApply();
+    };
+    const todayStr = new Date().toISOString().slice(0, 10);
+    div.querySelector("#btn-q-today").addEventListener("click", () => setQuickDates(todayStr, todayStr));
+    div.querySelector("#btn-q-7d").addEventListener("click", () => {
+      const d = new Date();
+      d.setDate(d.getDate() - 6);
+      setQuickDates(d.toISOString().slice(0, 10), todayStr);
+    });
+    div.querySelector("#btn-q-month").addEventListener("click", () => {
+      const d = new Date();
+      const first = new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10);
+      setQuickDates(first, todayStr);
+    });
 
     div.querySelector("#btn-apply-filters").addEventListener("click", () => {
       filters.center_id = div.querySelector("#f-center").value;
@@ -214,8 +238,25 @@ export async function mountAdmin(appEl) {
 
     const maxHeat = Math.max(1, ...heatmap.flat());
 
+    const numericDims = dimensions.filter((d) => d.avg !== undefined && kpis.total > 0);
+    const bestDim = numericDims.length ? numericDims.reduce((a, b) => (a.avg >= b.avg ? a : b)) : null;
+    const worstDim = numericDims.length ? numericDims.reduce((a, b) => (a.avg <= b.avg ? a : b)) : null;
+    const summaryText = kpis.total === 0
+      ? "Aún no hay respuestas registradas en el período seleccionado."
+      : `Resumen Ejecutivo: Se registraron ${kpis.total} encuestas, con una satisfacción general promedio de ${kpis.avg_general.toFixed(2)} / 5 y un ${kpis.positive_pct.toFixed(2)}% de evaluación positiva. El día de mayor participación fue ${kpis.peak_day} y el horario pico fue a las ${kpis.peak_hour}.` +
+        (bestDim ? ` Dimensión mejor evaluada: ${bestDim.label} (${bestDim.avg.toFixed(2)} / 5).` : "") +
+        (worstDim && worstDim !== bestDim ? ` Aspecto con mayor oportunidad de mejora: ${worstDim.label} (${worstDim.avg.toFixed(2)} / 5).` : "");
+
     const statsWrap = document.createElement("div");
     statsWrap.innerHTML = `
+      <div class="card" style="background:#F0FDF4; border-color:#86EFAC;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+          <h2 style="margin:0; font-size:1.1rem; color:#15803D;">Resumen Ejecutivo Automático</h2>
+          <button type="button" id="btn-copy-summary" class="btn-sm primary no-print">Copiar resumen</button>
+        </div>
+        <p id="exec-summary-text" style="margin:0; font-size:0.95rem; line-height:1.5;">${summaryText}</p>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card"><div class="kpi-label">Total de respuestas</div><div class="kpi-value">${kpis.total}</div></div>
         <div class="kpi-card"><div class="kpi-label">Promedio satisfacción general</div><div class="kpi-value">${kpis.avg_general.toFixed(2)} / 5</div></div>
@@ -339,6 +380,15 @@ export async function mountAdmin(appEl) {
       ` : ""}
     `;
     container.appendChild(statsWrap);
+    const btnCopy = statsWrap.querySelector("#btn-copy-summary");
+    if (btnCopy) {
+      btnCopy.addEventListener("click", () => {
+        navigator.clipboard?.writeText(summaryText).then(() => {
+          btnCopy.textContent = "¡Copiado!";
+          setTimeout(() => { btnCopy.textContent = "Copiar resumen"; }, 2000);
+        });
+      });
+    }
   }
 
   async function renderResponsesTab(container) {
