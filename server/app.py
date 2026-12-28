@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
 from auth import create_token, hash_password, verify_password, verify_token
+from backup import push_backup_to_github, start_backup_scheduler
 from db import get_connection, init_db
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -206,6 +207,9 @@ class RequestHandler(BaseHTTPRequestHandler):
 
             if path == "/api/auth/me":
                 return json_response(self, 200, {"user": user})
+
+            if path == "/api/admin/backup-now":
+                return json_response(self, 200, push_backup_to_github())
 
             if path == "/api/admin/centers":
                 if user["role"] == "general_admin":
@@ -418,6 +422,9 @@ class RequestHandler(BaseHTTPRequestHandler):
             if not user or user["role"] != "general_admin":
                 return json_response(self, 403, {"error": "Acceso denegado"})
 
+            if path == "/api/admin/backup-now":
+                return json_response(self, 200, push_backup_to_github())
+
             if path == "/api/admin/centers":
                 name = (body.get("name") or "").strip()
                 slug = (body.get("slug") or "").strip().lower()
@@ -485,6 +492,7 @@ class RequestHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     init_db()
+    start_backup_scheduler()
     port = int(os.environ.get("PORT", 3001))
     print(f"Servidor COSAM Lampa escuchando en http://127.0.0.1:{port}")
     ThreadingHTTPServer(("0.0.0.0", port), RequestHandler).serve_forever()
