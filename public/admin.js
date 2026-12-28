@@ -486,6 +486,16 @@ export async function mountAdmin(appEl) {
       </div>
 
       <div class="card">
+        <h2 style="margin-top:0;">Respaldo y Restauración de Base de Datos (SQLite)</h2>
+        <p style="font-size:0.9rem; color:#475569;">Descarga una copia completa de la base de datos o restaura un respaldo previo (<code>.db</code>).</p>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+          <button type="button" id="btn-db-download" class="btn-sm primary">Descargar Base de Datos (.db)</button>
+          <input type="file" id="db-file-input" accept=".db,.sqlite" class="form-control" style="max-width:280px;" />
+          <button type="button" id="btn-db-restore" class="btn-sm danger">Subir y Restaurar</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h2 style="margin-top:0;">Crear Usuario de Centro</h2>
         <form id="create-user-form" style="display:grid; gap:10px; max-width:500px; margin-bottom:20px;">
           <input id="u-name" class="form-control" placeholder="Nombre completo" required />
@@ -521,6 +531,39 @@ export async function mountAdmin(appEl) {
         </table>
       </div>
     `;
+
+    container.querySelector("#btn-db-download").addEventListener("click", async () => {
+      const res = await api("/api/admin/db-backup");
+      if (!res.ok) return alert("No se pudo descargar la base de datos.");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `respaldo_encuesta_cosam_lampa_${new Date().toISOString().slice(0, 10)}.db`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    container.querySelector("#btn-db-restore").addEventListener("click", async () => {
+      const file = container.querySelector("#db-file-input").files[0];
+      if (!file) return alert("Selecciona un archivo .db primero.");
+      if (!confirm("¿Seguro que deseas reemplazar la base de datos actual con este respaldo?")) return;
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      const data_b64 = btoa(bin);
+      const res = await api("/api/admin/db-restore", {
+        method: "POST",
+        body: JSON.stringify({ data_b64 })
+      });
+      if (res.ok) {
+        alert("Base de datos restaurada correctamente.");
+        window.location.reload();
+      } else {
+        alert((await res.json()).error || "Error al restaurar la base de datos.");
+      }
+    });
 
     container.querySelectorAll(".btn-qr").forEach((btn) => {
       btn.addEventListener("click", () => {

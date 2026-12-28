@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 from auth import create_token, hash_password, verify_password, verify_token
 from backup import push_backup_to_github, restore_from_backup_if_empty, start_backup_scheduler
-from db import get_connection, init_db
+from db import DB_PATH, get_connection, init_db
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PUBLIC_DIR = BASE_DIR / "public"
@@ -210,6 +210,30 @@ class RequestHandler(BaseHTTPRequestHandler):
 
             if path == "/api/admin/backup-now":
                 return json_response(self, 200, push_backup_to_github())
+
+            if path == "/api/admin/db-backup":
+                if user["role"] != "general_admin":
+                    return json_response(self, 403, {"error": "Acceso denegado"})
+                data = DB_PATH.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Disposition", 'attachment; filename="respaldo_encuesta_cosam_lampa.db"')
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+
+            if path == "/api/admin/db-restore":
+                import base64
+                b64 = body.get("data_b64") or ""
+                raw_bytes = base64.b64decode(b64)
+                if not raw_bytes.startswith(b"SQLite format 3\x00"):
+                    return json_response(self, 400, {"error": "El archivo no es una base de datos SQLite válida."})
+                conn.close()
+                tmp_path = DB_PATH.with_suffix(".db.tmp")
+                tmp_path.write_bytes(raw_bytes)
+                tmp_path.replace(DB_PATH)
+                return json_response(self, 200, {"status": "ok"})
 
             if path == "/api/admin/centers":
                 if user["role"] == "general_admin":
@@ -424,6 +448,30 @@ class RequestHandler(BaseHTTPRequestHandler):
 
             if path == "/api/admin/backup-now":
                 return json_response(self, 200, push_backup_to_github())
+
+            if path == "/api/admin/db-backup":
+                if user["role"] != "general_admin":
+                    return json_response(self, 403, {"error": "Acceso denegado"})
+                data = DB_PATH.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Disposition", 'attachment; filename="respaldo_encuesta_cosam_lampa.db"')
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+
+            if path == "/api/admin/db-restore":
+                import base64
+                b64 = body.get("data_b64") or ""
+                raw_bytes = base64.b64decode(b64)
+                if not raw_bytes.startswith(b"SQLite format 3\x00"):
+                    return json_response(self, 400, {"error": "El archivo no es una base de datos SQLite válida."})
+                conn.close()
+                tmp_path = DB_PATH.with_suffix(".db.tmp")
+                tmp_path.write_bytes(raw_bytes)
+                tmp_path.replace(DB_PATH)
+                return json_response(self, 200, {"status": "ok"})
 
             if path == "/api/admin/centers":
                 name = (body.get("name") or "").strip()
