@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encuesta de Atención — COSAM Lampa</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Barra superior permanente de accesibilidad -->
+  <header class="top-bar" role="banner">
+    <div class="top-bar-inner">
+      <div class="brand-mini">
+        <span class="logo-placeholder" aria-hidden="true">COSAM</span>
+        <span class="brand-name">COSAM Lampa</span>
+      </div>
+      <div class="font-controls" role="group" aria-label="Tamaño de letra">
+        <button type="button" id="btn-font-dec" class="btn-font" aria-label="Disminuir tamaño de letra">A-</button>
+        <button type="button" id="btn-font-inc" class="btn-font" aria-label="Aumentar tamaño de letra">A+</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="app-container" role="main" aria-live="polite">
+    <!-- El contenido dinámico se renderiza aquí -->
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+const CACHE_NAME = "cosam-lampa-v1";
+const ASSETS = ["/", "/index.html", "/styles.css", "/main.js", "/survey.js", "/icons.js", "/logo-salud.png"];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));
+});
+
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET" || e.request.url.includes("/api/")) return;
+  e.respondWith(
+    fetch(e.request).catch(() => caches.match(e.request))
+  );
+});
