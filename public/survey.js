@@ -328,6 +328,9 @@ export async function mountSurvey(appEl, slug = "cosam") {
         </button>
         <button type="button" id="btn-speak" class="btn-speak"><span aria-hidden="true">🔊</span> Escuchar bienvenida</button>
         <button type="button" id="btn-start" class="btn-primary">Comenzar encuesta</button>
+        <div style="text-align:center; margin-top:22px;">
+          <a href="/admin" style="font-size:0.75rem; color:#94A3B8; text-decoration:none; opacity:0.65;">🔒 Acceso equipo</a>
+        </div>
       </section>
     `;
     document.getElementById("btn-auto-voice").addEventListener("click", () => {

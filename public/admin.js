@@ -77,7 +77,7 @@ export async function mountAdmin(appEl) {
       <div class="admin-header no-print">
         <div>
           <h1 class="title-main" style="margin:0;">Panel Estadístico — Salud Lampa</h1>
-          <div style="font-size:0.9rem; color:#475569;">Sesión: <strong>${currentUser.name}</strong> (${isGeneral ? "Administrador General" : "Usuario de Centro"})</div>
+          <div style="font-size:0.9rem; color:#475569;">Sesión: <strong>${currentUser.name}</strong> (${isGeneral ? "Administrador General" : (currentUser.centers.map((c) => c.name).join(", ") || "Usuario de Centro")})</div>
         </div>
         <div style="display:flex; gap:8px;">
           <button type="button" id="btn-change-pass" class="btn-sm">Cambiar contraseña</button>
